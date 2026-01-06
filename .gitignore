@@ -1,0 +1,15 @@
+# Python相关
+__pycache__/
+*.py[cod]
+*.so
+.env
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# 系统相关
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Jade Culture Appreciation & Inheritance{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome CDN (icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN (数据可视化) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    {% block css %}
+    <!-- 新增：自定义 placeholder 样式，优化提示文字显示 -->
+    <style>
+        /* 为输入框的 placeholder 设置颜色（匹配 Tailwind gray-400） */
+        input::placeholder {
+            color: #9ca3af;
+            opacity: 1; /* 修复部分浏览器 placeholder 透明度默认偏低的问题 */
+        }
+    </style>
+    {% endblock %}
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Navigation Bar -->
+    <nav class="bg-emerald-800 text-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center">
+            <!-- Logo -->
+            <a href="{{ url_for('main.index') }}" class="text-2xl font-bold mb-2 md:mb-0">Jade Culture Network</a>
+            <!-- Main Navigation -->
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="{{ url_for('main.jade_basics') }}" class="hover:text-emerald-200 transition-colors">
+                    <i class="fa-solid fa-gem mr-1"></i>Jade Basics
+                </a>
+                <a href="{{ url_for('main.culture_history') }}" class="hover:text-emerald-200 transition-colors">
+                    <i class="fa-solid fa-landmark mr-1"></i>Culture & History
+                </a>
+                <a href="{{ url_for('main.appreciation') }}" class="hover:text-emerald-200 transition-colors">
+                    <i class="fa-solid fa-magnifying-glass mr-1"></i>Appreciation Guide
+                </a>
+                <a href="{{ url_for('main.answer_game') }}" class="hover:text-emerald-200 transition-colors">
+                    <i class="fa-solid fa-gamepad mr-1"></i>Quiz Game
+                </a>
+                <a href="{{ url_for('main.identify_game') }}" class="hover:text-emerald-200 transition-colors">
+                    <i class="fa-solid fa-puzzle-piece mr-1"></i>Identification Game
+                </a>
+                {% if current_user.is_authenticated and current_user.role == 'admin' %}
+                <a href="{{ url_for('admin.dashboard') }}" class="hover:text-emerald-200 transition-colors">
+                    <i class="fa-solid fa-shield-halved mr-1"></i>Admin Panel
+                </a>
+                {% endif %}
+            </div>
+            <!-- Search & User Menu -->
+            <div class="flex items-center gap-4 mt-2 md:mt-0">
+                <!-- Search Form（核心修改：添加 bg-white text-gray-800 解决文字透明问题） -->
+                <form action="{{ url_for('main.search') }}" method="get" class="flex">
+                    <input type="text" name="keyword" placeholder="Search..." class="bg-white text-gray-800 px-2 py-1 rounded-l border border-gray-300 focus:outline-none focus:ring-1 focus:ring-emerald-600" value="{{ request.args.get('keyword', '') }}">
+                    <button type="submit" class="bg-emerald-600 px-2 py-1 rounded-r hover:bg-emerald-500 transition-colors">
+                        <i class="fa-solid fa-search"></i>
+                    </button>
+                </form>
+                <!-- User Menu -->
+                {% if current_user.is_authenticated %}
+                <div class="relative group">
+                    <span class="cursor-pointer flex items-center">
+                        <img src="{{ current_user.avatar }}" alt="Avatar" class="w-8 h-8 rounded-full mr-1 object-cover">
+                        {{ current_user.username[:8] }}{% if current_user.username|length > 8 %}...{% endif %}
+                    </span>
+                    <div class="absolute right-0 hidden group-hover:block bg-white shadow-lg rounded-md py-2 w-48 z-20">
+                        <a href="{{ url_for('user.profile') }}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+                            <i class="fa-solid fa-user mr-2"></i>Profile
+                        </a>
+                        <a href="{{ url_for('user.collection') }}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+                            <i class="fa-solid fa-star mr-2"></i>My Collections
+                        </a>
+                        <a href="{{ url_for('user.answer_record') }}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+                            <i class="fa-solid fa-clipboard-check mr-2"></i>Quiz Records
+                        </a>
+                        <a href="{{ url_for('user.change_password') }}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+                            <i class="fa-solid fa-key mr-2"></i>Change Password
+                        </a>
+                        <hr class="my-1">
+                        <a href="{{ url_for('auth.logout') }}" class="block px-4 py-2 hover:bg-gray-100 transition-colors text-red-500">
+                            <i class="fa-solid fa-right-from-bracket mr-2"></i>Logout
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="hover:text-emerald-200 transition-colors">
+                    <i class="fa-solid fa-right-to-bracket mr-1"></i>Login
+                </a>
+                <a href="{{ url_for('auth.register') }}" class="bg-emerald-600 px-3 py-1 rounded hover:bg-emerald-500 transition-colors">
+                    <i class="fa-solid fa-user-plus mr-1"></i>Register
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mx-auto px-4 py-2 mt-4">
+                {% for category, message in messages %}
+                    <div class="bg-{{ 'green' if category == 'success' else 'blue' if category == 'info' else 'red' if category == 'danger' else 'yellow' if category == 'warning' else 'gray' }}-100 text-{{ 'green' if category == 'success' else 'blue' if category == 'info' else 'red' if category == 'danger' else 'yellow' if category == 'warning' else 'gray' }}-800 px-4 py-3 rounded mb-2 flex items-center" role="alert">
+                        <i class="fa-solid fa-{{ 'check-circle' if category == 'success' else 'info-circle' if category == 'info' else 'exclamation-circle' if category == 'danger' else 'triangle-exclamation' if category == 'warning' else 'info-circle' }} mr-2"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Jade Culture Network</h3>
+                    <p class="text-gray-300">Your ultimate resource for jade knowledge, appreciation, and cultural inheritance.</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="{{ url_for('main.index') }}" class="hover:text-white transition-colors">Home</a></li>
+                        <li><a href="{{ url_for('main.jade_basics') }}" class="hover:text-white transition-colors">Jade Basics</a></li>
+                        <li><a href="{{ url_for('main.appreciation') }}" class="hover:text-white transition-colors">Appreciation Guide</a></li>
+                        <li><a href="{{ url_for('main.answer_game') }}" class="hover:text-white transition-colors">Quiz Game</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Contact Us</h3>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><i class="fa-solid fa-envelope mr-2"></i>contact@jadeculture.com</li>
+                        <li><i class="fa-solid fa-phone mr-2"></i>+123 456 7890</li>
+                        <li><i class="fa-solid fa-location-dot mr-2"></i>123 Jade Street, Culture City</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-gray-700 my-6">
+            <div class="text-center text-gray-400">
+                <p>© 2025 Jade Culture Network. All rights reserved. Powered by Flask.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom JS -->
+    {% block js %}{% endblock %}
+</body>
+</html>

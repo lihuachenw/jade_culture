@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Records - {{ current_user.username }} - Jade Culture Network{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h2 class="text-2xl font-bold mb-8 text-emerald-800 flex items-center">
+        <i class="fa-solid fa-clipboard-check mr-2"></i> My Quiz Records
+    </h2>
+
+    <!-- Stats Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6 text-center">
+            <h3 class="text-gray-600 text-sm mb-2">Total Questions Answered</h3>
+            <p class="text-3xl font-bold text-emerald-800">{{ total }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6 text-center">
+            <h3 class="text-gray-600 text-sm mb-2">Correct Answers</h3>
+            <p class="text-3xl font-bold text-green-600">{{ correct }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6 text-center">
+            <h3 class="text-gray-600 text-sm mb-2">Accuracy Rate</h3>
+            <p class="text-3xl font-bold text-{{ 'green' if accuracy >= 70 else 'orange' if accuracy >= 50 else 'red' }}-600">{{ accuracy|round(1) }}%</p>
+        </div>
+    </div>
+
+    <!-- Difficulty Stats -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <h3 class="text-xl font-semibold mb-4 text-gray-800">Performance by Difficulty</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {% for difficulty, stats in difficulty_stats.items() %}
+            <div class="border rounded-lg p-4">
+                <h4 class="font-medium text-lg mb-2">{{ difficulty|title }} Level</h4>
+                <p class="text-sm text-gray-600 mb-1">Attempted: {{ stats.total }}</p>
+                <p class="text-sm text-gray-600 mb-1">Correct: {{ stats.correct }}</p>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                    <div class="bg-{{ 'green' if stats.total > 0 and (stats.correct/stats.total*100) >= 70 else 'orange' if stats.total > 0 and (stats.correct/stats.total*100) >= 50 else 'red' }}-600 h-2.5 rounded-full" style="width: {{ (stats.correct/stats.total*100) if stats.total > 0 else 0 }}%"></div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">{{ (stats.correct/stats.total*100)|round(1) if stats.total > 0 else 0 }}% Accuracy</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Detailed Records -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="p-6 border-b">
+            <h3 class="text-xl font-semibold text-gray-800">Detailed Answer History</h3>
+        </div>
+        {% if records %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Question</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Your Answer</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Correct Answer</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Result</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for record in records %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900 line-clamp-1">
+                                {{ record.question.content[:50] }}{% if record.question.content|length > 50 %}...{% endif %}
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                {{ record.question.difficulty|title }} | {{ record.question.category|replace('_', ' ')|title }}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ record.user_answer }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ record.question.correct_answer }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ 'bg-green-100 text-green-800' if record.is_correct else 'bg-red-100 text-red-800' }}">
+                                {{ 'Correct' if record.is_correct else 'Incorrect' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ record.answer_time.strftime('%Y-%m-%d %H:%M') }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-8 text-center">
+            <i class="fa-solid fa-clipboard-list text-5xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-500">No Quiz Records</h3>
+            <p class="mt-2 text-gray-400">Start taking quizzes to see your answer history here.</p>
+            <a href="{{ url_for('main.answer_game') }}" class="inline-block mt-4 py-2 px-6 bg-emerald-800 text-white rounded hover:bg-emerald-700 transition-colors">
+                Play Quiz Game <i class="fa-solid fa-play ml-1"></i>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

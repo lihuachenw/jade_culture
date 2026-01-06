@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Jade Identification Game - Jade Culture Network{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('static', filename='js/identify_game.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Page Header -->
+    <div class="mb-8 text-center">
+        <h1 class="text-3xl font-bold text-emerald-800">Jade Identification Game</h1>
+        <p class="mt-2 text-gray-600">Can you tell real jade from fake? Test your skills with our identification game!</p>
+    </div>
+
+    <!-- Identification Container -->
+    {% if questions %}
+    <div id="identify-container" class="space-y-8">
+        {% for question in questions %}
+        <div class="bg-white rounded-lg shadow-md p-6 identify-card" data-question-id="{{ question.id }}">
+            <h3 class="text-xl font-semibold mb-4">Question {{ loop.index }}: Is this real jade?</h3>
+            <div class="mb-6">
+                <img src="{{ question.image_url }}" alt="Identification Question {{ loop.index }}" class="w-full h-80 object-cover rounded-lg">
+            </div>
+            <div class="options space-y-3 mb-6">
+                <label class="block p-3 border rounded hover:bg-gray-50 cursor-pointer transition-colors">
+                    <input type="radio" name="option-{{ question.id }}" value="real" class="mr-2"> Real Jade
+                </label>
+                <label class="block p-3 border rounded hover:bg-gray-50 cursor-pointer transition-colors">
+                    <input type="radio" name="option-{{ question.id }}" value="fake" class="mr-2"> Fake (Imitation)
+                </label>
+            </div>
+            <button class="submit-identify px-6 py-2 bg-emerald-800 text-white rounded hover:bg-emerald-700 transition-colors">
+                Submit Answer
+            </button>
+            <div class="result mt-4 hidden text-xl font-semibold"></div>
+            <div class="reason mt-3 hidden text-gray-700 border-l-4 border-gray-300 pl-4 py-2"></div>
+            <div class="knowledge-link mt-3 hidden">
+                <a href="#" class="text-emerald-600 hover:underline">
+                    <i class="fa-solid fa-book mr-1"></i> Learn more about this identification feature
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-lg shadow-md p-8 text-center">
+        <i class="fa-solid fa-puzzle-piece text-5xl text-gray-300 mb-4"></i>
+        <h3 class="text-xl font-semibold text-gray-500">No Identification Questions Available</h3>
+        <p class="mt-2 text-gray-400">Check back later for new identification challenges!</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Jade Basics - Jade Culture Network{% endblock %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row gap-8">
+    <!-- Filter Sidebar -->
+    <div class="md:w-1/4 lg:w-1/5">
+        <div class="bg-white rounded-lg shadow-md p-6 sticky top-24">
+            <h3 class="text-xl font-bold mb-4 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-filter mr-2"></i>Filter Jades
+            </h3>
+            <div class="space-y-6">
+                <!-- Filter by Type -->
+                <div>
+                    <h4 class="font-semibold mb-2 text-gray-700">By Type</h4>
+                    <ul class="space-y-2">
+                        <li>
+                            <a href="{{ url_for('main.jade_basics') }}" class="block p-2 rounded hover:bg-gray-100 transition-colors {% if not current_type %}bg-emerald-50 text-emerald-800 font-medium{% endif %}">
+                                All Types
+                            </a>
+                        </li>
+                        {% set jade_types = ['Nephrite', 'Jadeite', 'Hetian Jade', 'Burma Jade', 'Serpentine'] %}
+                        {% for type in jade_types %}
+                        <li>
+                            <a href="{{ url_for('main.jade_basics', type=type) }}" class="block p-2 rounded hover:bg-gray-100 transition-colors {% if current_type == type %}bg-emerald-50 text-emerald-800 font-medium{% endif %}">
+                                {{ type }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Filter by Origin -->
+                <div>
+                    <h4 class="font-semibold mb-2 text-gray-700">By Origin</h4>
+                    <ul class="space-y-2">
+                        <li>
+                            <a href="{{ url_for('main.jade_basics') }}" class="block p-2 rounded hover:bg-gray-100 transition-colors">
+                                All Origins
+                            </a>
+                        </li>
+                        {% set origins = ['Xinjiang, China', 'Myanmar (Burma)', 'Russia', 'Canada', 'Brazil'] %}
+                        {% for origin in origins %}
+                        <li>
+                            <a href="{{ url_for('main.jade_basics', origin=origin) }}" class="block p-2 rounded hover:bg-gray-100 transition-colors">
+                                {{ origin }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Reset Filters -->
+                <div>
+                    <a href="{{ url_for('main.jade_basics') }}" class="block w-full py-2 px-4 bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors text-center">
+                        <i class="fa-solid fa-refresh mr-1"></i> Reset Filters
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="md:w-3/4 lg:w-4/5">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-emerald-800">Jade Basics: Types & Characteristics</h1>
+            <p class="mt-2 text-gray-600">Learn about the different types of jade, their origins, and key characteristics.</p>
+        </div>
+
+        <!-- Jade Gallery -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-gem mr-2"></i>Jade Collection
+                {% if current_type %}
+                <span class="ml-2 text-lg font-normal text-gray-500">| {{ current_type }}</span>
+                {% endif %}
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for jade in jades %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow card-hover">
+                    <img src="{{ jade.image_url }}" alt="{{ jade.name }}" class="w-full h-56 object-cover">
+                    <div class="p-5">
+                        <h3 class="font-semibold text-xl mb-2">{{ jade.name }}</h3>
+                        <div class="space-y-2 text-gray-700">
+                            <p>
+                                <span class="font-medium">Type:</span> {{ jade.type }}
+                            </p>
+                            <p>
+                                <span class="font-medium">Origin:</span> {{ jade.origin }}
+                            </p>
+                            {% if jade.era %}
+                            <p>
+                                <span class="font-medium">Era:</span> {{ jade.era }}
+                            </p>
+                            {% endif %}
+                            <p class="mt-3 line-clamp-3">{{ jade.description }}</p>
+                        </div>
+                        <div class="mt-4 flex justify-between items-center">
+                            {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('user.collect', collect_type='jade', id=jade.id) }}" class="text-emerald-600 hover:underline flex items-center">
+                                <i class="fa-solid fa-star mr-1"></i> Collect
+                            </a>
+                            {% endif %}
+                            <span class="text-sm text-gray-500">
+                                <i class="fa-solid fa-tags mr-1"></i> {{ jade.tags|replace(',', ', ') }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-span-full bg-white rounded-lg shadow-md p-8 text-center">
+                    <i class="fa-solid fa-gem text-5xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-500">No Jades Found</h3>
+                    <p class="mt-2 text-gray-400">Try changing your filter criteria or check back later.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Related Articles -->
+        <section>
+            <h2 class="text-2xl font-bold mb-6 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-book mr-2"></i>Related Articles
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {% for article in articles %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow card-hover">
+                    <div class="flex flex-col md:flex-row">
+                        <img src="{{ article.cover_url }}" alt="{{ article.title }}" class="w-full md:w-1/3 h-48 md:h-auto object-cover">
+                        <div class="p-5 flex-1">
+                            <h3 class="font-semibold text-xl mb-2">{{ article.title }}</h3>
+                            <div class="text-sm text-gray-500 mb-3">
+                                <i class="fa-solid fa-eye mr-1"></i> {{ article.views }} Views | 
+                                <i class="fa-solid fa-calendar mr-1"></i> {{ article.created_at.strftime('%Y-%m-%d') }}
+                            </div>
+                            <p class="line-clamp-3 text-gray-700 mb-4">{{ article.content[:180] }}...</p>
+                            <div class="flex justify-between items-center">
+                                <a href="{{ url_for('main.article_detail', id=article.id) }}" class="text-emerald-600 hover:underline flex items-center">
+                                    Read More <i class="fa-solid fa-arrow-right ml-1"></i>
+                                </a>
+                                {% if current_user.is_authenticated %}
+                                <a href="{{ url_for('user.collect', collect_type='article', id=article.id) }}" class="text-emerald-600 hover:underline flex items-center">
+                                    <i class="fa-solid fa-star mr-1"></i> Collect
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-span-full bg-white rounded-lg shadow-md p-8 text-center">
+                    <i class="fa-solid fa-book-open text-5xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-500">No Articles Found</h3>
+                    <p class="mt-2 text-gray-400">Check back later for new articles about jade basics.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

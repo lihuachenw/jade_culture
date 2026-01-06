@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} - Jade Culture Network{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Article Header -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-8">
+        <img src="{{ article.cover_url }}" alt="{{ article.title }}" class="w-full h-96 object-cover">
+        <div class="p-8">
+            <h1 class="text-3xl font-bold text-emerald-800 mb-4">{{ article.title }}</h1>
+            <div class="flex items-center text-gray-500 mb-6">
+                <span class="mr-4"><i class="fa-solid fa-eye mr-1"></i> {{ article.views }} Views</span>
+                <span class="mr-4"><i class="fa-solid fa-calendar mr-1"></i> {{ article.created_at.strftime('%Y-%m-%d') }}</span>
+                <span><i class="fa-solid fa-folder mr-1"></i> {{ article.category|replace('_', ' ')|title }}</span>
+            </div>
+            {% if current_user.is_authenticated %}
+            <div class="mb-6">
+                <a href="{{ url_for('user.collect', collect_type='article', id=article.id) }}" class="inline-block py-2 px-4 bg-emerald-100 text-emerald-800 rounded hover:bg-emerald-200 transition-colors">
+                    <i class="fa-solid fa-star mr-1"></i> {% if is_collected %}Uncollect{% else %}Collect{% endif %}
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Article Content -->
+    <div class="bg-white rounded-lg shadow-md p-8 mb-8">
+        <div class="prose max-w-none text-gray-700">
+            {{ article.content|replace('\n', '<br><br>')|safe }}
+        </div>
+    </div>
+
+    <!-- Related Articles -->
+    <div class="bg-white rounded-lg shadow-md p-8">
+        <h2 class="text-2xl font-bold mb-6 text-emerald-800 flex items-center">
+            <i class="fa-solid fa-link mr-2"></i>Related Articles
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {% for related in related_articles %}
+            <div class="border rounded-lg overflow-hidden hover:shadow-lg transition-shadow card-hover">
+                <img src="{{ related.cover_url }}" alt="{{ related.title }}" class="w-full h-40 object-cover">
+                <div class="p-4">
+                    <h3 class="font-semibold mb-2 line-clamp-1">{{ related.title }}</h3>
+                    <p class="text-sm text-gray-500 mb-2">
+                        <i class="fa-solid fa-eye mr-1"></i> {{ related.views }} Views
+                    </p>
+                    <a href="{{ url_for('main.article_detail', id=related.id) }}" class="text-emerald-600 hover:underline">
+                        Read More <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-span-full text-gray-500 py-4 text-center">
+                No related articles found.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block css %}
+<style>
+    .prose {
+        line-height: 1.8;
+        font-size: 1.1rem;
+    }
+    .prose p {
+        margin-bottom: 1.5rem;
+    }
+    .card-hover {
+        transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}

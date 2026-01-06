@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Jade Culture Network{% endblock title %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <!-- Hot Articles -->
+    <div class="md:col-span-2">
+        <section class="mb-8">
+            <h2 class="text-2xl font-bold mb-4 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-newspaper mr-2"></i>Hot Articles
+            </h2>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <ul class="space-y-4">
+                    {% for article in hot_articles %}
+                    <li class="border-b pb-4 hover:bg-gray-50 transition-colors p-2 rounded">
+                        <a href="{{ url_for('main.article_detail', id=article.id) }}" class="text-lg font-semibold hover:text-emerald-600 transition-colors">{{ article.title }}</a>
+                        <p class="text-sm text-gray-600 mt-1">
+                            <i class="fa-solid fa-eye mr-1"></i> {{ article.views }} Views |
+                            <i class="fa-solid fa-calendar mr-1"></i> {{ article.created_at.strftime('%Y-%m-%d') }}
+                        </p>
+                        <p class="mt-2 text-gray-700 line-clamp-2">{{ article.content[:150] }}...</p>
+                        <a href="{{ url_for('main.article_detail', id=article.id) }}" class="inline-block mt-2 text-emerald-600 hover:underline">
+                            Read More <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="text-gray-500 py-4 text-center">No articles available yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+
+        <!-- Featured Jades -->
+        <section>
+            <h2 class="text-2xl font-bold mb-4 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-gem mr-2"></i>Featured Jades
+            </h2>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {% for jade in hot_jades %}
+                    <div class="border rounded-lg overflow-hidden hover:shadow-lg transition-shadow card-hover">
+                        <img src="{{ jade.image_url }}" alt="{{ jade.name }}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">{{ jade.name }}</h3>
+                            <p class="text-gray-600 mt-1">
+                                <i class="fa-solid fa-tag mr-1"></i> {{ jade.type }} |
+                                <i class="fa-solid fa-map-marker mr-1"></i> {{ jade.origin }}
+                            </p>
+                            <p class="text-sm text-gray-700 mt-2 line-clamp-2">{{ jade.description[:100] }}...</p>
+                            {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('user.collect', collect_type='jade', id=jade.id) }}" class="inline-block mt-3 text-emerald-600 hover:underline">
+                                <i class="fa-solid fa-star mr-1"></i> Collect
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="col-span-full text-gray-500 py-4 text-center">No jades available yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Quiz Ranking -->
+    <div class="md:col-span-1">
+        <section class="mb-8">
+            <h2 class="text-2xl font-bold mb-4 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-trophy mr-2"></i>Quiz Ranking
+            </h2>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="overflow-hidden">
+                    <ul class="space-y-3">
+                        {% for user in ranking %}
+                        {# 使用Jinja内置的loop.index替代enumerate，从1开始计数 #}
+                        {% set rank = loop.index %}
+                        <li class="flex justify-between items-center p-2 rounded {% if rank <= 3 %}bg-emerald-50{% endif %}">
+                            <div class="flex items-center">
+                                {# 修正Tailwind颜色类，使用原生颜色类替代自定义gold/silver/bronze #}
+                                <span class="w-8 h-8 flex items-center justify-center rounded-full
+                                    {% if rank == 1 %}bg-yellow-200 text-yellow-800{% elif rank == 2 %}bg-gray-200 text-gray-800{% elif rank == 3 %}bg-amber-200 text-amber-800{% else %}bg-gray-200 text-gray-800{% endif %}
+                                    font-bold mr-2">
+                                    {{ rank }}
+                                </span>
+                                <span class="font-medium">
+                                    {{ user.username[:10] }}{% if user.username|length > 10 %}...{% endif %}
+                                </span>
+                            </div>
+                            <span class="text-emerald-600 font-semibold">
+                                {{ user.correct }} / {{ user.total }} ({{ (user.correct/user.total*100)|round(1) }}%)
+                            </span>
+                        </li>
+                        {% else %}
+                        <li class="text-gray-500 py-4 text-center">No ranking data available yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Stats -->
+        <section>
+            <h2 class="text-2xl font-bold mb-4 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-chart-pie mr-2"></i>Quick Stats
+            </h2>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="grid grid-cols-2 gap-4 text-center">
+                    <div class="border rounded-lg p-4">
+                        <h3 class="text-gray-600 text-sm">Total Articles</h3>
+                        <p class="text-2xl font-bold text-emerald-800 mt-2">{{ hot_articles|length or 0 }}</p>
+                    </div>
+                    <div class="border rounded-lg p-4">
+                        <h3 class="text-gray-600 text-sm">Total Jades</h3>
+                        <p class="text-2xl font-bold text-emerald-800 mt-2">{{ hot_jades|length or 0 }}</p>
+                    </div>
+                    <div class="border rounded-lg p-4 col-span-2">
+                        <h3 class="text-gray-600 text-sm">Total Quiz Players</h3>
+                        <p class="text-2xl font-bold text-emerald-800 mt-2">{{ ranking|length or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{# 关键：添加content块的闭合标签 #}
+{% endblock content %}
+
+{% block js %}
+<script>
+    // 可保留其他前端逻辑，移除无效的Jinja过滤器尝试
+    console.log("Home page loaded successfully");
+</script>
+{% endblock js %}

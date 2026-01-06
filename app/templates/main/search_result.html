@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results for "{{ keyword }}" - Jade Culture Network{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-emerald-800">Search Results for "{{ keyword }}"</h1>
+    <p class="mt-2 text-gray-600">
+        Found {{ jades|length + articles|length }} result(s) matching your query.
+    </p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Jade Results -->
+    <div>
+        <h2 class="text-2xl font-bold mb-6 text-emerald-800 flex items-center">
+            <i class="fa-solid fa-gem mr-2"></i>Jades ({{ jades|length }})
+        </h2>
+        {% if jades %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {% for jade in jades %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow card-hover">
+                <img src="{{ jade.image_url }}" alt="{{ jade.name }}" class="w-full h-48 object-cover">
+                <div class="p-5">
+                    <h3 class="font-semibold text-xl mb-2">{{ jade.name }}</h3>
+                    <div class="space-y-1 text-gray-700 text-sm">
+                        <p>
+                            <span class="font-medium">Type:</span> {{ jade.type }}
+                        </p>
+                        <p>
+                            <span class="font-medium">Origin:</span> {{ jade.origin }}
+                        </p>
+                    </div>
+                    <p class="mt-2 text-gray-700 line-clamp-2">{{ jade.description[:100] }}...</p>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('user.collect', collect_type='jade', id=jade.id) }}" class="inline-block mt-3 text-emerald-600 hover:underline">
+                        <i class="fa-solid fa-star mr-1"></i> Collect
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-lg shadow-md p-8 text-center">
+            <i class="fa-solid fa-gem text-5xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-500">No Jades Found</h3>
+            <p class="mt-2 text-gray-400">Try different keywords or check back later.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Article Results -->
+    <div>
+        <h2 class="text-2xl font-bold mb-6 text-emerald-800 flex items-center">
+            <i class="fa-solid fa-book mr-2"></i>Articles ({{ articles|length }})
+        </h2>
+        {% if articles %}
+        <div class="space-y-6">
+            {% for article in articles %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow card-hover">
+                <div class="flex flex-col md:flex-row">
+                    <img src="{{ article.cover_url }}" alt="{{ article.title }}" class="w-full md:w-1/3 h-40 md:h-auto object-cover">
+                    <div class="p-5 flex-1">
+                        <h3 class="font-semibold text-xl mb-2">{{ article.title }}</h3>
+                        <div class="text-sm text-gray-500 mb-2">
+                            <i class="fa-solid fa-eye mr-1"></i> {{ article.views }} Views | 
+                            <i class="fa-solid fa-calendar mr-1"></i> {{ article.created_at.strftime('%Y-%m-%d') }}
+                        </div>
+                        <p class="text-gray-700 line-clamp-3">{{ article.content[:150] }}...</p>
+                        <div class="mt-4 flex justify-between items-center">
+                            <a href="{{ url_for('main.article_detail', id=article.id) }}" class="text-emerald-600 hover:underline">
+                                Read More <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </a>
+                            {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('user.collect', collect_type='article', id=article.id) }}" class="text-emerald-600 hover:underline">
+                                <i class="fa-solid fa-star mr-1"></i> Collect
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-lg shadow-md p-8 text-center">
+            <i class="fa-solid fa-book-open text-5xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-500">No Articles Found</h3>
+            <p class="mt-2 text-gray-400">Try different keywords or check back later.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

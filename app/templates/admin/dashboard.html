@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Jade Culture Network{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <h2 class="text-2xl font-bold mb-8 text-emerald-800 flex items-center">
+        <i class="fa-solid fa-shield-halved mr-2"></i> Admin Dashboard
+    </h2>
+
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6 text-center">
+            <i class="fa-solid fa-users text-3xl text-emerald-600 mb-2"></i>
+            <h3 class="text-gray-600 text-sm mb-2">Total Users</h3>
+            <p class="text-2xl font-bold text-emerald-800">{{ user_count }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6 text-center">
+            <i class="fa-solid fa-book text-3xl text-emerald-600 mb-2"></i>
+            <h3 class="text-gray-600 text-sm mb-2">Total Articles</h3>
+            <p class="text-2xl font-bold text-emerald-800">{{ article_count }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6 text-center">
+            <i class="fa-solid fa-question-circle text-3xl text-emerald-600 mb-2"></i>
+            <h3 class="text-gray-600 text-sm mb-2">Quiz Questions</h3>
+            <p class="text-2xl font-bold text-emerald-800">{{ question_count }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6 text-center">
+            <i class="fa-solid fa-puzzle-piece text-3xl text-emerald-600 mb-2"></i>
+            <h3 class="text-gray-600 text-sm mb-2">Identify Questions</h3>
+            <p class="text-2xl font-bold text-emerald-800">{{ identify_count }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6 text-center">
+            <i class="fa-solid fa-clipboard-check text-3xl text-emerald-600 mb-2"></i>
+            <h3 class="text-gray-600 text-sm mb-2">Total Answers</h3>
+            <p class="text-2xl font-bold text-emerald-800">{{ answer_count }}</p>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <!-- Article Category Chart -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-xl font-semibold mb-4 text-gray-800">Article Categories</h3>
+            <canvas id="articleCategoryChart" height="200"></canvas>
+        </div>
+        <!-- Question Difficulty Chart -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-xl font-semibold mb-4 text-gray-800">Question Difficulty Levels</h3>
+            <canvas id="questionDifficultyChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Admin Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <a href="{{ url_for('admin.article_manage') }}" class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow flex flex-col items-center text-center">
+            <i class="fa-solid fa-file-pen text-4xl text-emerald-600 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Manage Articles</h3>
+            <p class="text-gray-600">Add, edit, or delete articles</p>
+        </a>
+        <a href="{{ url_for('admin.question_manage') }}" class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow flex flex-col items-center text-center">
+            <i class="fa-solid fa-pen-to-square text-4xl text-emerald-600 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Manage Quiz Questions</h3>
+            <p class="text-gray-600">Add, edit, or delete quiz questions</p>
+        </a>
+        <a href="{{ url_for('admin.identify_manage') }}" class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow flex flex-col items-center text-center">
+            <i class="fa-solid fa-puzzle-piece text-4xl text-emerald-600 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Manage Identify Questions</h3>
+            <p class="text-gray-600">Add, edit, or delete identification questions</p>
+        </a>
+        <a href="{{ url_for('admin.user_manage') }}" class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow flex flex-col items-center text-center md:col-span-3">
+            <i class="fa-solid fa-user-gear text-4xl text-emerald-600 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Manage Users</h3>
+            <p class="text-gray-600">View user accounts and update roles</p>
+        </a>
+    </div>
+</div>
+{% endblock %} {# 闭合 content 区块（核心修正点） #}
+
+{# 将 js 区块移到 content 外，对应 base.html 的 js 区块位置 #}
+{% block js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> {# 新增：引入 Chart.js 依赖，避免图表加载失败 #}
+<script>
+    // 确保 DOM 加载完成后执行（新增：防止 canvas 元素未加载时获取上下文）
+    document.addEventListener('DOMContentLoaded', function() {
+        // Article Category Chart
+        const articleCategoryCtx = document.getElementById('articleCategoryChart')?.getContext('2d');
+        if (articleCategoryCtx) { // 容错：防止元素不存在导致报错
+            new Chart(articleCategoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: {{ article_category_stats|map(attribute='category')|map('replace', '_', ' ')|map('title')|list|tojson }},
+                    datasets: [{
+                        label: 'Number of Articles',
+                        data: {{ article_category_stats|map(attribute='count')|list|tojson }},
+                        backgroundColor: [
+                            '#10b981', // emerald-500
+                            '#3b82f6', // blue-500
+                            '#f59e0b', // amber-500
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        // Question Difficulty Chart
+        const questionDifficultyCtx = document.getElementById('questionDifficultyChart')?.getContext('2d');
+        if (questionDifficultyCtx) { // 容错：防止元素不存在导致报错
+            new Chart(questionDifficultyCtx, {
+                type: 'bar',
+                data: {
+                    labels: {{ question_difficulty_stats|map(attribute='difficulty')|map('title')|list|tojson }},
+                    datasets: [{
+                        label: 'Number of Questions',
+                        data: {{ question_difficulty_stats|map(attribute='count')|list|tojson }},
+                        backgroundColor: [
+                            '#10b981', // basic - emerald
+                            '#3b82f6', // advanced - blue
+                            '#ef4444', // professional - red
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

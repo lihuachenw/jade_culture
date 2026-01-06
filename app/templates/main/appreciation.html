@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Appreciation Guide - Jade Culture Network{% endblock %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row gap-8">
+    <!-- Sidebar -->
+    <div class="md:w-1/4 lg:w-1/5">
+        <div class="bg-white rounded-lg shadow-md p-6 sticky top-24">
+            <h3 class="text-xl font-bold mb-4 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-compass mr-2"></i>Appreciation Topics
+            </h3>
+            <ul class="space-y-2">
+                <li>
+                    <a href="#identification" class="block p-2 rounded hover:bg-gray-100 transition-colors">
+                        Jade Identification
+                    </a>
+                </li>
+                <li>
+                    <a href="#quality" class="block p-2 rounded hover:bg-gray-100 transition-colors">
+                        Quality Assessment
+                    </a>
+                </li>
+                <li>
+                    <a href="#care" class="block p-2 rounded hover:bg-gray-100 transition-colors">
+                        Jade Care & Maintenance
+                    </a>
+                </li>
+                <li>
+                    <a href="#collecting" class="block p-2 rounded hover:bg-gray-100 transition-colors">
+                        Jade Collecting Tips
+                    </a>
+                </li>
+                <li>
+                    <a href="#quiz" class="block p-2 rounded hover:bg-gray-100 transition-colors">
+                        Identification Quiz
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="md:w-3/4 lg:w-4/5">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-emerald-800">Jade Appreciation Guide</h1>
+            <p class="mt-2 text-gray-600">Learn how to identify, assess, and care for jade, and become a knowledgeable jade appreciator.</p>
+        </div>
+
+        <!-- Appreciation Articles -->
+        <section id="identification" class="mb-12 scroll-mt-8">
+            <h2 class="text-2xl font-bold mb-6 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-magnifying-glass mr-2"></i>Jade Identification & Quality Assessment
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {% for article in articles %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow card-hover">
+                    <div class="flex flex-col md:flex-row">
+                        <img src="{{ article.cover_url }}" alt="{{ article.title }}" class="w-full md:w-1/3 h-48 md:h-auto object-cover">
+                        <div class="p-5 flex-1">
+                            <h3 class="font-semibold text-xl mb-2">{{ article.title }}</h3>
+                            <div class="text-sm text-gray-500 mb-3">
+                                <i class="fa-solid fa-eye mr-1"></i> {{ article.views }} Views | 
+                                <i class="fa-solid fa-calendar mr-1"></i> {{ article.created_at.strftime('%Y-%m-%d') }}
+                            </div>
+                            <p class="line-clamp-3 text-gray-700 mb-4">{{ article.content[:180] }}...</p>
+                            <div class="flex justify-between items-center">
+                                <a href="{{ url_for('main.article_detail', id=article.id) }}" class="text-emerald-600 hover:underline flex items-center">
+                                    Read More <i class="fa-solid fa-arrow-right ml-1"></i>
+                                </a>
+                                {% if current_user.is_authenticated %}
+                                <a href="{{ url_for('user.collect', collect_type='article', id=article.id) }}" class="text-emerald-600 hover:underline flex items-center">
+                                    <i class="fa-solid fa-star mr-1"></i> Collect
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-span-full bg-white rounded-lg shadow-md p-8 text-center">
+                    <i class="fa-solid fa-book-open text-5xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-500">No Appreciation Articles Found</h3>
+                    <p class="mt-2 text-gray-400">Check back later for new articles about jade appreciation.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Identification Quiz -->
+        <section id="quiz" class="mb-12 scroll-mt-8">
+            <h2 class="text-2xl font-bold mb-6 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-puzzle-piece mr-2"></i>Jade Identification Quiz
+            </h2>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <p class="mb-6 text-gray-700">Test your jade identification skills with our interactive quiz! Can you tell real jade from fake?</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {% for question in identify_questions %}
+                    <div class="border rounded-lg overflow-hidden hover:shadow-lg transition-shadow card-hover">
+                        <img src="{{ question.image_url }}" alt="Jade Identification Question {{ loop.index }}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-semibold mb-2">Question {{ loop.index }}</h3>
+                            <p class="text-gray-700 mb-4">Is this real jade or a fake?</p>
+                            <a href="{{ url_for('main.identify_game') }}" class="inline-block py-2 px-4 bg-emerald-800 text-white rounded hover:bg-emerald-700 transition-colors">
+                                Take the Quiz <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="col-span-full bg-gray-50 rounded-lg p-8 text-center">
+                        <i class="fa-solid fa-puzzle-piece text-5xl text-gray-300 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-500">No Identification Questions Found</h3>
+                        <p class="mt-2 text-gray-400">Check back later for new identification challenges.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-6 text-center">
+                    <a href="{{ url_for('main.identify_game') }}" class="inline-block py-2 px-6 bg-emerald-800 text-white rounded hover:bg-emerald-700 transition-colors">
+                        Play Full Identification Game <i class="fa-solid fa-play ml-1"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Jade Care Tips -->
+        <section id="care" class="scroll-mt-8">
+            <h2 class="text-2xl font-bold mb-6 text-emerald-800 flex items-center">
+                <i class="fa-solid fa-hand-holding-heart mr-2"></i>Jade Care & Maintenance Tips
+            </h2>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <i class="fa-solid fa-droplet text-emerald-600 text-xl mt-1 mr-3"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg">Keep It Hydrated</h3>
+                                <p class="text-gray-700">Jade is a porous stone and needs to stay hydrated. Occasionally wipe it with a damp cloth to keep it from drying out.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fa-solid fa-ban text-emerald-600 text-xl mt-1 mr-3"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg">Avoid Chemicals</h3>
+                                <p class="text-gray-700">Keep jade away from harsh chemicals like perfume, soap, and cleaning products, which can damage the surface and color.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fa-solid fa-box text-emerald-600 text-xl mt-1 mr-3"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg">Store Properly</h3>
+                                <p class="text-gray-700">Store jade jewelry in a soft pouch or box to prevent scratches from other jewelry or hard surfaces.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <i class="fa-solid fa-sun text-emerald-600 text-xl mt-1 mr-3"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg">Limit Sun Exposure</h3>
+                                <p class="text-gray-700">Prolonged exposure to direct sunlight can fade the color of jade, so keep it out of direct sun when not in use.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fa-solid fa-hammer text-emerald-600 text-xl mt-1 mr-3"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg">Prevent Impact</h3>
+                                <p class="text-gray-700">While jade is tough, it can still crack or chip if dropped or hit against hard surfaces. Handle with care.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fa-solid fa-gem text-emerald-600 text-xl mt-1 mr-3"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg">Clean Gently</h3>
+                                <p class="text-gray-700">Clean jade with a soft, dry cloth or a mild soap and water solution. Avoid abrasive cleaners or brushes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
